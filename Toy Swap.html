@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Toy Swap Workshop</title>
+<meta name="claude:search" content="A Christmas-themed kids' game for decluttering toys. Children drag an old-toy box into a donation box, one per toy given away, to fill a big gift meter, and unlock a new mystery gift every time the meter fills. A how-to-play intro opens first. A grown-ups settings panel behind a math question adjusts points per toy, points per gift and other rules. Festive night scene with falling snow, wrapped presents and a glowing gift pool, like a reward chart or sticker chart.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0d3b2e;--deep:#082a20;--red:#d42a3a;--gold:#ffc93c;--card:#fffdf8;--ink:#1d2b24;--soft:#5b6b62;--kraft:#c99a62}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:#fff;font:17px/1.5 Fredoka,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Mountains of Christmas",Fredoka,cursive;line-height:1.05;margin:0}
+button{font:inherit;cursor:pointer;border:0;border-radius:16px;min-height:44px}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+input{font:inherit;font-size:16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.snow{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.snow i{position:absolute;top:-10px;width:8px;height:8px;border-radius:50%;background:#fff;opacity:.7;animation:fall linear infinite}
+@keyframes fall{to{transform:translate(30px,105vh)}}
+header{position:relative;z-index:1;background:var(--red);padding:8px 14px}
+header>div{max-width:1100px;margin:auto;display:flex;align-items:center;gap:10px;justify-content:space-between}
+header h1{font-size:clamp(28px,5vw,44px);color:#fff}
+header p{margin:0;font-weight:600;font-size:15px;opacity:.95}
+#parentBtn{background:var(--deep);color:#fff;padding:6px 14px;font-weight:600;flex:none}
+</style>
+<div class="snow" id="snow" aria-hidden="true"></div>
+<header><div>
+  <div><h1>Toy Swap Workshop</h1><p id="rule">Every 10 toys you give = 1 new gift!</p></div>
+  <button id="parentBtn" type="button">Grown-ups</button>
+</div></header>
+
+<style>
+main{position:relative;z-index:1;max-width:1100px;margin:auto;padding:12px 12px 28px}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:stretch}
+.col{background:var(--card);color:var(--ink);border-radius:22px;padding:12px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px}
+.col h2{font-size:clamp(24px,4vw,34px);color:var(--red)}
+.hint{margin:0;color:var(--soft);font-size:14px;line-height:1.3}
+#pile{position:relative;width:min(150px,80%);aspect-ratio:1;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;border-radius:20px;background:#fbf1e4;border:3px solid var(--kraft);display:grid;place-items:center}
+#pile:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+#pile svg{width:72%;height:72%;pointer-events:none;animation:nudge 2.4s ease-in-out infinite}
+@keyframes nudge{0%,70%,100%{transform:translateY(0)}80%{transform:translateY(-8px) rotate(-4deg)}90%{transform:translateY(0) rotate(3deg)}}
+#pile.grab svg{opacity:.35;animation:none}
+.arrow{font-size:28px;line-height:1;color:var(--red);font-weight:700;animation:bob 1.2s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(6px)}}
+#drop{width:100%;border:4px dashed var(--kraft);border-radius:20px;padding:10px 6px 8px;background:#fbf1e4;transition:background .15s,transform .15s;display:flex;flex-direction:column;align-items:center}
+#drop svg{width:min(130px,75%);height:auto;pointer-events:none}
+#drop b{font-size:17px}
+#drop.over{background:#ffe9a8;border-color:var(--red);border-style:solid;transform:scale(1.04)}
+#drop.got svg{animation:gulp .4s}
+@keyframes gulp{40%{transform:scale(1.12,.9)}}
+.pool{background:var(--deep);color:#fff;justify-content:center}
+.pool h2{color:var(--gold)}
+#meter{width:min(230px,92%);max-height:38vh;height:auto;overflow:visible}
+#meter.bump{animation:bump .4s}
+@keyframes bump{50%{transform:scale(1.06)}}
+#fill{transition:y .6s ease,height .6s ease}
+#pts{font-size:clamp(32px,6vw,48px);font-weight:700;line-height:1}
+#pts small{font-size:.45em;opacity:.8}
+#left{margin:0;font-weight:500;font-size:16px;line-height:1.3}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+.stats div{background:rgba(255,255,255,.1);border-radius:16px;padding:8px;text-align:center;font-size:14px;line-height:1.2}
+.stats b{display:block;font-size:clamp(24px,5vw,34px);color:var(--gold);line-height:1.1}
+.drag{position:fixed;z-index:60;width:90px;height:90px;margin:-45px 0 0 -45px;pointer-events:none;filter:drop-shadow(0 8px 10px rgba(0,0,0,.35));transform:rotate(-8deg) scale(1.1)}
+.star{position:fixed;z-index:55;width:30px;height:30px;pointer-events:none}
+.back{transition:left .3s ease,top .3s ease,opacity .3s}
+</style>
+<main>
+<section class="stage" aria-label="Give toys">
+  <div class="col">
+    <h2>Old toys</h2>
+    <p class="hint">Drag a box into the donation box for each toy you give away.</p>
+    <div id="pile" role="button" tabindex="0" aria-label="Old toy. Drag it to the donation box, or press Enter to donate one toy."></div>
+    <div class="arrow" aria-hidden="true">↓</div>
+    <div id="drop" aria-live="polite"><svg viewBox="0 0 120 80" aria-hidden="true"><path d="M8 28h104l-8 48H16z" fill="#c99a62"/><path d="M8 28l-6-14 40 6 8 8zM112 28l6-14-40 6-8 8z" fill="#b5844f"/><path d="M60 64c-12-8-16-13-16-18a7 7 0 0112-4l4 4 4-4a7 7 0 0112 4c0 5-4 10-16 18z" fill="#d42a3a"/></svg><b>Donation box</b></div>
+  </div>
+  <div class="col pool">
+    <h2>Gift pool</h2>
+    <svg id="meter" viewBox="0 0 200 210" role="img" aria-label="Gift pool meter">
+      <defs><clipPath id="clip"><rect x="20" y="70" width="160" height="130" rx="10"/></clipPath>
+        <linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe07a"/><stop offset="1" stop-color="#ffb000"/></linearGradient></defs>
+      <rect x="20" y="70" width="160" height="130" rx="10" fill="#0f4a39" stroke="#fff" stroke-width="4"/>
+      <rect id="fill" clip-path="url(#clip)" x="20" y="200" width="160" height="0" fill="url(#g)"/>
+      <rect x="90" y="70" width="20" height="130" fill="var(--red)" opacity=".9"/>
+      <rect x="10" y="50" width="180" height="28" rx="8" fill="var(--red)" stroke="#fff" stroke-width="4"/>
+      <rect x="90" y="50" width="20" height="28" fill="#fff" opacity=".85"/>
+      <path d="M100 50c-30-38-62-20-44-4 10 9 44 4 44 4zm0 0c30-38 62-20 44-4-10 9-44 4-44 4z" fill="var(--red)" stroke="#fff" stroke-width="4" stroke-linejoin="round"/>
+      <circle cx="100" cy="50" r="9" fill="var(--gold)" stroke="#fff" stroke-width="3"/>
+    </svg>
+    <div id="pts">0 <small>/ 10</small></div>
+    <p id="left">10 more toys until a new gift!</p>
+  </div>
+</section>
+<div class="stats">
+  <div><b id="stDon">0</b>toys given</div>
+  <div><b id="stGift">0</b>gifts earned</div>
+  <div><b id="stWait">0</b>gifts to open</div>
+</div>
+
+<style>
+.shelf{background:var(--card);color:var(--ink);border-radius:22px;padding:14px;margin-top:12px}
+.shelf h2{font-size:clamp(26px,4vw,34px);color:var(--red)}
+#gifts{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px;margin-top:8px}
+.gift{background:#fff;border-radius:18px;padding:8px;text-align:center;color:var(--ink);border:3px solid #f0e6d8}
+.gift svg{width:76px;height:76px;display:block;margin:auto}
+.gift button{width:100%;background:var(--red);color:#fff;font-weight:700;margin-top:4px}
+.gift.open{border-color:var(--gold);background:#fff7d6}
+.gift.open svg{animation:wiggle 1.2s ease-in-out}
+@keyframes wiggle{20%{transform:rotate(-10deg)}40%{transform:rotate(10deg)}60%{transform:rotate(-6deg)}80%{transform:rotate(4deg)}}
+.gift p{margin:4px 0 0;font-weight:600;font-size:15px}
+#noGifts{grid-column:1/-1;color:var(--soft);text-align:center;padding:14px}
+</style>
+<section class="shelf" aria-labelledby="gh">
+  <h2 id="gh">My new gifts</h2>
+  <div id="gifts"></div>
+</section>
+</main>
+<div aria-hidden="true" style="position:fixed;right:12px;bottom:8px;z-index:40;font-size:13px;font-weight:600;color:#fff;opacity:.3;pointer-events:none;user-select:none">Via Games</div>
+
+<style>
+dialog{border:0;border-radius:24px;padding:22px;max-width:min(460px,92vw);width:100%;background:var(--card);color:var(--ink)}
+dialog::backdrop{background:rgba(4,20,15,.75)}
+dialog h2{font-size:36px;color:var(--red);margin-bottom:6px}
+.big{width:100%;font-size:19px;font-weight:700;background:var(--red);color:#fff;padding:12px;margin-top:12px}
+.plain{background:#ece4d8;color:var(--ink);font-weight:600;padding:10px 14px}
+#cele{text-align:center}
+#cele svg{width:150px;height:150px;animation:pop .5s,wiggle 1.4s .5s}
+.conf{position:fixed;top:-20px;width:10px;height:14px;z-index:99;pointer-events:none;animation:conf 2.2s ease-in forwards}
+@keyframes conf{to{transform:translateY(110vh) rotate(720deg)}}
+.fly{position:fixed;z-index:50;pointer-events:none;width:64px;height:64px}
+label{display:block;font-weight:600;margin-top:12px}
+label small{display:block;font-weight:400;color:var(--soft)}
+.row{display:flex;gap:8px;align-items:center;margin-top:4px}
+.row input[type=number],.row input[type=text],#gateAns{flex:1;padding:10px 12px;border:2px solid #d8cdbd;border-radius:12px;background:#fff;color:var(--ink);min-height:44px;width:100%}
+.check{display:flex;align-items:center;gap:10px;margin-top:14px;font-weight:600}
+.check input{width:24px;height:24px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+#summary{background:#f3ece1;border-radius:14px;padding:10px 12px;margin-top:12px;font-size:15px}
+#gateErr{color:var(--red);min-height:1.5em;margin:6px 0 0;font-weight:600}
+#danger{border-top:2px solid #eee3d3;margin-top:16px;padding-top:6px}
+#resetBtn{background:#fff;color:var(--red);border:2px solid var(--red);font-weight:700;padding:10px 14px}
+</style>
+
+<dialog id="cele" aria-labelledby="ch">
+  <h2 id="ch">You unlocked a gift!</h2>
+  <div id="celeGift"></div>
+  <p id="celeTxt">Amazing job sharing your toys!</p>
+  <button class="big" id="yay" type="button">Yay!</button>
+</dialog>
+
+<dialog id="intro" aria-labelledby="ih">
+  <h2 id="ih">How to play</h2>
+  <ol style="margin:6px 0 0;padding-left:22px;line-height:1.45">
+    <li>Find a toy in your room you don't play with anymore.</li>
+    <li>Put the real toy aside for donating.</li>
+    <li>Drag the box from <b>Old toys</b> into the <b>Donation box</b>. One drag = one toy.</li>
+    <li>Each toy fills the <b>Gift pool</b>. When it's full, you unlock a new gift!</li>
+    <li>Tap <b>Open</b> on your gift, then show a grown-up.</li>
+  </ol>
+  <p style="background:#f3ece1;border-radius:14px;padding:10px 12px;margin:14px 0 0;font-size:15px"><b>For grown-ups:</b> tap <b>Grown-ups</b> at the top right and answer the math question. There you can change how many toys earn a gift, undo a toy, add a bonus gift, rename gifts, turn sounds off, or start over. You can bring this page back from there too.</p>
+  <button class="big" id="introGo" type="button">Let's go!</button>
+</dialog>
+
+<dialog id="gate" aria-labelledby="gth">
+  <h2 id="gth">Grown-ups only</h2>
+  <form id="gateForm">
+    <label for="gateAns">What is <span id="gateQ"></span>?</label>
+    <input id="gateAns" type="number" inputmode="numeric" autocomplete="off">
+    <p id="gateErr" aria-live="polite"></p>
+    <div class="btns"><button class="plain" type="button" id="gateCancel">Cancel</button><button class="big" style="flex:1;margin:0" type="submit">Open settings</button></div>
+  </form>
+</dialog>
+
+<dialog id="settings" aria-labelledby="sth">
+  <h2 id="sth">Parent settings</h2>
+  <form id="setForm">
+    <label for="sPer">Points per toy<small>How much each donated toy adds to the gift pool.</small></label>
+    <div class="row"><input id="sPer" type="number" min="1" max="100" step="1"></div>
+    <label for="sGoal">Points needed for a gift<small>The gift pool size. Extra points carry over.</small></label>
+    <div class="row"><input id="sGoal" type="number" min="1" max="1000" step="1"></div>
+    <label for="sName">Gift label<small>Shown on each unlocked gift, e.g. "Mystery gift" or "Surprise".</small></label>
+    <div class="row"><input id="sName" type="text" maxlength="30"></div>
+    <label class="check"><input id="sSound" type="checkbox"> Sounds on</label>
+    <div id="summary"></div>
+    <button class="big" type="submit">Save settings</button>
+  </form>
+  <div class="btns">
+    <button class="plain" type="button" id="undoBtn">Undo last toy</button>
+    <button class="plain" type="button" id="bonusBtn">Give a bonus gift</button>
+    <button class="plain" type="button" id="helpBtn">Show instructions</button>
+  </div>
+  <div id="danger">
+    <div class="btns"><button id="resetBtn" type="button">Start over</button><button class="plain" type="button" id="closeSet" style="margin-left:auto">Close</button></div>
+    <p id="resetMsg" class="sub" style="margin:8px 0 0"></p>
+  </div>
+</dialog>
+
+<script>
+{
+const DEF={settings:{perToy:1,goal:10,maxBox:24,sound:true,name:'Mystery gift'},box:[],points:0,donated:0,gifts:[],log:[],rev:0,nid:1};
+const WRAP=[['#d42a3a','#ffc93c'],['#1f7a4d','#fff'],['#2a6fd4','#ffc93c'],['#8e3fbf','#fff'],['#ffc93c','#d42a3a'],['#e8578a','#fff']];
+const $=id=>document.getElementById(id);
+const clone=o=>JSON.parse(JSON.stringify(o));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let S=clone(DEF),db=null,docRef=null,saveT=null,resetArmed=false;
+
+function norm(d){const s=Object.assign(clone(DEF),d||{});s.settings=Object.assign(clone(DEF.settings),(d&&d.settings)||{});return s}
+function lsLoad(){try{const v=localStorage.getItem('toySwap');return v?JSON.parse(v):null}catch(e){return null}}
+
+/* drawings */
+const toySVG=()=>`<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 22l24-10 24 10v28L32 60 8 50z" fill="#c99a62"/><path d="M8 22l24 10 24-10M32 32v28" stroke="#9c7140" stroke-width="2.5" fill="none"/><path d="M32 47c-7-5-10-8-10-11a4 4 0 018-1l2 2 2-2a4 4 0 018 1c0 3-3 6-10 11z" transform="translate(-10 -6) scale(1.05)" fill="#d42a3a"/></svg>`;
+const giftSVG=(i,open)=>{const[a,b]=WRAP[i%WRAP.length];return `<svg viewBox="0 0 84 84" aria-hidden="true">${open?'<g fill="#ffc93c"><path d="M42 4l3 8 8 1-6 5 2 8-7-4-7 4 2-8-6-5 8-1z"/><circle cx="14" cy="18" r="3"/><circle cx="70" cy="14" r="3"/></g>':''}<rect x="12" y="38" width="60" height="40" rx="5" fill="${a}"/><rect x="8" y="${open?20:28}" width="68" height="14" rx="4" fill="${a}" stroke="#fff" stroke-width="2" ${open?'transform="rotate(-12 42 27)"':''}/><rect x="37" y="38" width="10" height="40" fill="${b}"/>${open?'':`<rect x="37" y="28" width="10" height="14" fill="${b}"/><path d="M42 28c-14-16-28-8-20-2 5 4 20 2 20 2zm0 0c14-16 28-8 20-2-5 4-20 2-20 2z" fill="${b}"/>`}</svg>`};
+
+/* sound */
+let ac=null;
+function tone(notes){if(!S.settings.sound)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();notes.forEach(([f,t,d])=>{const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.0001,ac.currentTime+t);g.gain.exponentialRampToValueAtTime(.25,ac.currentTime+t+.02);g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+t+d);o.connect(g).connect(ac.destination);o.start(ac.currentTime+t);o.stop(ac.currentTime+t+d+.05)})}catch(e){}}
+const sAdd=()=>tone([[523,0,.15]]),sSend=()=>tone([[659,0,.12],[784,.1,.18]]),sWin=()=>tone([[523,0,.2],[659,.15,.2],[784,.3,.2],[1047,.45,.5]]),sOpen=()=>tone([[784,0,.12],[988,.1,.12],[1319,.2,.4]]);
+
+/* render */
+function render(){
+  const st=S.settings,toysPerGift=Math.ceil(st.goal/st.perToy);
+  $('rule').textContent=`Every ${toysPerGift} ${toysPerGift===1?'toy':'toys'} you give = 1 new gift!`;
+  const pct=Math.min(1,S.points/st.goal),h=130*pct;
+  $('fill').setAttribute('y',200-h);$('fill').setAttribute('height',h);
+  $('pts').innerHTML=`${S.points} <small>/ ${st.goal}</small>`;
+  const need=Math.ceil((st.goal-S.points)/st.perToy);
+  $('left').textContent=`${need} more ${need===1?'toy':'toys'} until a new gift!`;
+  $('stDon').textContent=S.donated;$('stGift').textContent=S.gifts.length;$('stWait').textContent=S.gifts.filter(g=>!g.opened).length;
+  $('gifts').innerHTML=S.gifts.length?S.gifts.map((g,i)=>`<div class="gift${g.opened?' open':''}">${giftSVG(i,g.opened)}<p>${esc(st.name)} #${i+1}</p>${g.opened?'<p style="color:var(--soft);font-weight:500">Show a grown-up!</p>':`<button type="button" data-open="${g.id}">Open</button>`}</div>`).slice().reverse().join(''):'<div id="noGifts">No gifts yet. Fill the gift pool to unlock your first one!</div>';
+}
+
+/* save */
+function save(){
+  S.rev=(S.rev||0)+1;S.at=Date.now();
+  try{localStorage.setItem('toySwap',JSON.stringify(S))}catch(e){}
+  window.claude?.hot?.snapshot(()=>S);
+  if(docRef){clearTimeout(saveT);saveT=setTimeout(()=>{docRef.set(clone(S)).catch(()=>{})},400)}
+}
+function commit(){render();save()}
+
+/* actions */
+function donate(){
+  S.log.push({points:S.points,giftsLen:S.gifts.length});if(S.log.length>30)S.log.shift();
+  S.donated++;S.points+=S.settings.perToy;
+  sSend();
+  const d=$('drop');d.classList.remove('got');requestAnimationFrame(()=>d.classList.add('got'));
+  star();
+  const won=unlock();
+  setTimeout(()=>{const m=$('meter');m.classList.remove('bump');requestAnimationFrame(()=>m.classList.add('bump'));render()},450);
+  save();
+  if(won)setTimeout(()=>celebrate(won),900);
+}
+function unlock(){let n=0;while(S.points>=S.settings.goal){S.points-=S.settings.goal;S.gifts.push({id:S.nid++,opened:false});n++}return n}
+const calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+function star(){
+  if(calm())return;
+  const a=$('drop').getBoundingClientRect(),b=$('meter').getBoundingClientRect();
+  const f=document.createElement('div');f.className='star';f.innerHTML='<svg viewBox="0 0 24 24"><path d="M12 1l3.2 7 7.6.8-5.7 5.1 1.6 7.5L12 17.6 5.3 21.4l1.6-7.5L1.2 8.8 8.8 8z" fill="#ffc93c" stroke="#fff" stroke-width="1.5"/></svg>';
+  const x=a.left+a.width/2-15,y=a.top+a.height/3;f.style.left=x+'px';f.style.top=y+'px';document.body.appendChild(f);
+  const dx=b.left+b.width/2-15-x,dy=b.top+b.height*.7-y;
+  if(f.animate)f.animate([{transform:'scale(.6)'},{transform:`translate(${dx*.5}px,${dy*.5-90}px) scale(1.4) rotate(180deg)`},{transform:`translate(${dx}px,${dy}px) scale(.5) rotate(360deg)`,opacity:.3}],{duration:500,easing:'ease-in'}).onfinish=()=>f.remove();else f.remove();
+}
+
+/* drag from pile to donation box */
+const pile=$('pile'),drop=$('drop');
+pile.innerHTML=toySVG();
+let drag=null;
+const overDrop=(x,y)=>{const r=drop.getBoundingClientRect(),p=14;return x>=r.left-p&&x<=r.right+p&&y>=r.top-p&&y<=r.bottom+p};
+pile.addEventListener('pointerdown',e=>{
+  if(drag||(e.button&&e.button!==0))return;
+  e.preventDefault();
+  try{pile.setPointerCapture(e.pointerId)}catch(_){}
+  const g=document.createElement('div');g.className='drag';g.innerHTML=toySVG();g.style.left=e.clientX+'px';g.style.top=e.clientY+'px';document.body.appendChild(g);
+  const r=pile.getBoundingClientRect();
+  drag={id:e.pointerId,g,home:[r.left+r.width/2,r.top+r.height/2]};pile.classList.add('grab');sAdd();
+});
+pile.addEventListener('pointermove',e=>{
+  if(!drag||e.pointerId!==drag.id)return;
+  drag.g.style.left=e.clientX+'px';drag.g.style.top=e.clientY+'px';
+  drop.classList.toggle('over',overDrop(e.clientX,e.clientY));
+});
+function endDrag(e,cancel){
+  if(!drag||e.pointerId!==drag.id)return;
+  const g=drag.g,hit=!cancel&&overDrop(e.clientX,e.clientY),home=drag.home;
+  drag=null;pile.classList.remove('grab');drop.classList.remove('over');
+  if(hit){
+    if(g.animate&&!calm())g.animate([{transform:'rotate(-8deg) scale(1.1)'},{transform:'rotate(0) scale(.2)',opacity:0}],{duration:250}).onfinish=()=>g.remove();else g.remove();
+    donate();
+  }else{
+    g.classList.add('back');requestAnimationFrame(()=>{g.style.left=home[0]+'px';g.style.top=home[1]+'px';g.style.opacity='.2'});setTimeout(()=>g.remove(),320);
+  }
+}
+pile.addEventListener('pointerup',e=>endDrag(e,false));
+pile.addEventListener('pointercancel',e=>endDrag(e,true));
+pile.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();donate()}});
+function celebrate(n){
+  const i=S.gifts.length-1;
+  $('celeGift').innerHTML=giftSVG(i,false);
+  $('ch').textContent=n>1?`You unlocked ${n} gifts!`:'You unlocked a gift!';
+  $('celeTxt').textContent=`${S.settings.name} #${i+1} is waiting for you. Amazing job sharing your toys!`;
+  sWin();confetti();
+  try{$('cele').showModal()}catch(e){$('cele').setAttribute('open','')}
+}
+function confetti(){
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  const cols=['#d42a3a','#ffc93c','#fff','#2a6fd4','#1f7a4d'];
+  for(let k=0;k<60;k++){const c=document.createElement('i');c.className='conf';c.style.left=Math.random()*100+'vw';c.style.background=cols[k%cols.length];c.style.animationDelay=Math.random()*.6+'s';document.body.appendChild(c);setTimeout(()=>c.remove(),3000)}
+}
+function openGift(id){const g=S.gifts.find(x=>x.id===id);if(!g)return;g.opened=true;sOpen();confetti();commit()}
+
+/* events */
+$('gifts').addEventListener('click',e=>{const o=e.target.closest('[data-open]');if(o)openGift(+o.dataset.open)});
+$('yay').addEventListener('click',()=>$('cele').close());
+
+/* parent gate */
+let ans=0;
+$('parentBtn').addEventListener('click',()=>{const a=6+Math.floor(Math.random()*7),b=4+Math.floor(Math.random()*6);ans=a*b;$('gateQ').textContent=`${a} × ${b}`;$('gateAns').value='';$('gateErr').textContent='';$('gate').showModal();$('gateAns').focus()});
+$('gateCancel').addEventListener('click',()=>$('gate').close());
+$('gateForm').addEventListener('submit',e=>{e.preventDefault();if(+$('gateAns').value===ans){$('gate').close();openSettings()}else{$('gateErr').textContent='Not quite. Try again!';$('gateAns').select()}});
+
+function summary(){
+  const per=Math.max(1,+$('sPer').value||1),goal=Math.max(1,+$('sGoal').value||1),n=Math.ceil(goal/per);
+  $('summary').innerHTML=`With these settings: <b>${n} ${n===1?'toy':'toys'} = 1 gift</b>. So far: ${S.donated} toys given, ${S.gifts.length} gifts earned (${S.gifts.filter(g=>g.opened).length} opened), ${S.points} points in the pool.`;
+}
+function openSettings(){
+  const st=S.settings;$('sPer').value=st.perToy;$('sGoal').value=st.goal;$('sName').value=st.name;$('sSound').checked=st.sound;
+  resetArmed=false;$('resetBtn').textContent='Start over';$('resetMsg').textContent='';summary();$('settings').showModal();
+}
+['sPer','sGoal'].forEach(i=>$(i).addEventListener('input',summary));
+$('setForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  const c=(v,lo,hi,d)=>{v=Math.round(+v);return isFinite(v)&&v>=lo?Math.min(v,hi):d};
+  const st=S.settings;st.perToy=c($('sPer').value,1,100,st.perToy);st.goal=c($('sGoal').value,1,1000,st.goal);
+  st.name=$('sName').value.trim().slice(0,30)||'Mystery gift';st.sound=$('sSound').checked;
+  const won=unlock();commit();$('settings').close();if(won)setTimeout(()=>celebrate(won),300);
+});
+$('undoBtn').addEventListener('click',()=>{
+  const p=S.log.pop();if(!p){$('resetMsg').textContent='Nothing to undo.';return}
+  S.points=p.points;S.gifts=S.gifts.slice(0,p.giftsLen);S.donated=Math.max(0,S.donated-1);commit();summary();$('resetMsg').textContent='Last toy undone.';
+});
+$('bonusBtn').addEventListener('click',()=>{S.gifts.push({id:S.nid++,opened:false});S.log=[];commit();summary();$('resetMsg').textContent='Bonus gift added to the shelf!'});
+$('resetBtn').addEventListener('click',()=>{
+  if(!resetArmed){resetArmed=true;$('resetBtn').textContent='Tap again to erase progress';$('resetMsg').textContent='This clears the box, points, and gifts. Settings stay.';return}
+  const st=S.settings;S=clone(DEF);S.settings=st;S.rev=Date.now()%1e6;commit();summary();resetArmed=false;$('resetBtn').textContent='Start over';$('resetMsg').textContent='Progress cleared.';
+});
+$('closeSet').addEventListener('click',()=>$('settings').close());
+function showIntro(){try{$('intro').showModal()}catch(e){$('intro').setAttribute('open','')}}
+$('introGo').addEventListener('click',()=>{$('intro').close();try{localStorage.setItem('toySwapIntro','1')}catch(e){}});
+$('helpBtn').addEventListener('click',()=>{$('settings').close();showIntro()});
+{let seen=false;try{seen=localStorage.getItem('toySwapIntro')==='1'}catch(e){}if(!seen)showIntro()}
+
+/* snow */
+$('snow').innerHTML=Array.from({length:36},()=>`<i style="left:${Math.random()*100}%;animation-duration:${8+Math.random()*10}s;animation-delay:-${Math.random()*18}s;transform:scale(${.4+Math.random()*.8})"></i>`).join('');
+
+/* boot */
+function start(d){
+  S=norm((d&&d.box)?d:lsLoad());render();
+  window.claude?.hot?.snapshot(()=>S);
+  window.claude?.use?.('db').then(x=>{
+    if(!x)return;db=x;const ref=db.doc('game/main');
+    ref.onSnapshot(snap=>{
+      if(!docRef)docRef=ref;
+      if(snap.exists){const r=snap.data();if((r.at||0)>(S.at||0)){S=norm(clone(r));render();try{localStorage.setItem('toySwap',JSON.stringify(S))}catch(e){}}}
+      else if(!snap.metadata?.fromCache&&S.at){ref.set(clone(S)).catch(()=>{})}
+    },()=>{});
+  }).catch(()=>{});
+}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
