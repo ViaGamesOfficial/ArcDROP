@@ -161,6 +161,9 @@ td.lost { color: #F0686A; } td.kept { color: var(--bone); }
 blockquote { margin: 0; padding-left: 22px; border-left: 3px solid var(--maroon); }
 blockquote p { font: 600 clamp(1.5rem, 3vw, 2.125rem)/1.2 var(--display); color: var(--bone); }
 cite { display: block; margin-top: 10px; font-style: normal; color: var(--steel); }
+.log { padding-left: 16px; border-left-color: var(--bone); }
+.log cite { margin: 0 0 6px; font-size: .9688rem; }
+.log p { font: inherit; color: var(--dimbone); }
 .names { list-style: none; margin: 0; padding: 0; columns: 3 200px; column-gap: 32px; font-size: 1.125rem; }
 .names li { padding: 6px 0; break-inside: avoid; }
 
