@@ -6,21 +6,18 @@
     menu.textContent = open ? "Close" : "Menu";
   });
 
-  var box = document.getElementById("count");
-  if (!box) return;
-  var start = Date.parse("2027-02-22T10:00:00-08:00"), end = Date.parse("2027-03-01T23:59:00-08:00");
-  var out = box.querySelectorAll("b");
-  function tick() {
-    var now = Date.now(), s = Math.floor((start - now) / 1000);
-    if (s <= 0) {
-      box.hidden = true;
-      document.getElementById("fest-note").textContent = now < end ? "The demo is live on Steam right now." : "Next Fest is over. Join the Discord for what comes next.";
-      return;
-    }
-    [Math.floor(s / 86400), Math.floor(s / 3600) % 24, Math.floor(s / 60) % 60, s % 60].forEach(function (n, i) {
-      out[i].textContent = i ? String(n).padStart(2, "0") : n;
-    });
-    setTimeout(tick, 1000);
+  // Fascination loops: load and play only while on screen. Visitors who ask for less motion get a play button.
+  var loops = document.querySelectorAll("video.loop");
+  if (!("IntersectionObserver" in window) || matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    loops.forEach(function (v) { v.controls = true; });
+    return;
   }
-  tick();
+  var seen = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (!e.isIntersecting) return e.target.pause();
+      var started = e.target.play();
+      if (started) started.catch(function (err) { if (err.name === "NotAllowedError") e.target.controls = true; });
+    });
+  }, { threshold: 0.25 });
+  loops.forEach(function (v) { seen.observe(v); });
 })();
