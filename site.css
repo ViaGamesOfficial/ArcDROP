@@ -122,7 +122,7 @@ figcaption { padding: 12px 4px 4px; color: var(--steel); font-size: .9688rem; }
 .viator { --c: var(--maroon); } .illumen { --c: var(--bone); } .arbiter { --c: var(--gold); }
 
 .seal { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 24px; align-items: center; }
-@media (max-width: 720px) { .seal { grid-template-columns: 1fr; } .seal > img { order: -1; width: 112px; height: 112px; } }
+@media (max-width: 720px) { .seal { grid-template-columns: 1fr; } .seal > img { order: -1; width: 140px; height: 140px; } }
 
 /* Pods */
 .icons { display: flex; gap: 10px; max-width: 100%; }
