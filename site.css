@@ -172,3 +172,24 @@ footer .wrap { display: grid; gap: 16px; }
 footer p { color: var(--steel); max-width: 80ch; }
 footer nav { display: flex; flex-wrap: wrap; gap: 8px 24px; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+
+/* Agreement and its signing form */
+.legal { display: grid; gap: 14px; max-width: 72ch; }
+.legal h2 { font-size: 1.5rem; margin-top: 18px; }
+.legal p, .legal li { max-width: none; color: var(--dimbone); }
+.legal ul { display: grid; gap: 8px; margin: 0; padding-left: 22px; }
+.legal li::marker { color: var(--gold); }
+.sign { display: grid; gap: 20px; max-width: 560px; justify-items: start; }
+.sign[hidden], .stack[hidden] { display: none; }
+.sign label { display: grid; gap: 6px; width: 100%; font-weight: 500; }
+.sign input { font: 400 1.0625rem/1.4 var(--body); color: var(--bone); }
+.sign input:not([type=checkbox]) { width: 100%; min-height: 46px; padding: 8px 14px; background: var(--void); border: 1px solid var(--gunmetal); border-radius: 0; }
+.sign input.signature { font-size: 1.375rem; font-style: italic; }
+.sign label.check { grid-template-columns: 22px minmax(0, 1fr); gap: 12px; align-items: start; font-weight: 400; }
+.sign [type=checkbox] { width: 22px; height: 22px; margin: 2px 0 0; accent-color: var(--gold); }
+.sign label.trap { position: absolute; left: -9999px; width: 1px; }
+.sign .note { font-size: .9688rem; color: var(--steel); }
+.sign .error { color: #F0686A; }
+.sign .btn { cursor: pointer; }
+.sign .btn:disabled { background: var(--line); border-color: var(--line); color: var(--steel); cursor: default; }
+#nda-done h2:focus { outline: none; }
